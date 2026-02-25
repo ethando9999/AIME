@@ -1,3 +1,7 @@
+# Voice System Architecture
+![image](./img/voice_system_architecture.png)
+
+
 ## Create virtual enviroment 
 
 ```
