@@ -1,0 +1,10 @@
+credential.json
+/venv
+*.pyc
+__pycache__
+test.py
+/test_chroma
+/.chroma
+/assets
+/database/data
+database.sql

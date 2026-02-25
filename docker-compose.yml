@@ -1,0 +1,71 @@
+version: '3.9'
+services:
+  aimeweb:
+    build: ./front-end
+    environment:
+      - REACT_APP_BASE_URL=http://127.0.0.1:5000
+      - BACK_END_CALL_URL=wss://core/conversation/1
+    ports:
+      - "3000:3000"
+  # aimedb:
+  #   image: mysql:latest
+  #   container_name: aimedb
+  #   command: --default-authentication-plugin=mysql_native_password
+  #   environment:
+  #     - MYSQL_ROOT_PASSWORD=root
+  #   ports:
+  #     - "3331:3331"
+  #   volumes:
+  #     - ./coreapi/database.sql:/docker-entrypoint-initdb.d/database.sql
+  core:
+    container_name: coreapi
+    environment:
+      - DEEPGRAM_API_KEY=85a559ba92007d708ab2d2b12c2f2e50f2c339fa
+      - LANGUAGE_DEEPGRAM=ja
+      - OPENAI_API_KEY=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
+      - AZURE_SPEECH_KEY=642f4b1e2aec4e7382df7c2d939dfedf
+      - AZURE_SPEECH_REGION=japanwest
+      - PINECONE_API_KEY=c010f7d4-d870-4264-ad4f-bd910733ea48
+      - PINECONE_ENVIRONMENT=us-east1-gcp
+
+      - LINE_CHANNEL_SECRET=a9319fc069887d3e5c80bcb75f993618
+      - LINE_CHANNEL_ACCESS_TOKEN=bEmYVQCPamV0oq+GnJ33zOt3a2Cr4GKnDm5ZZaRp2YUPWUHG7sQzEU6vpvN/rOBKqiySMCRi3gzsF7mCroDwRxTzBManZtzGp6bXYFrQ0qXGKv77g9yidooreF5YH5XXmMnGtw0CkQQ3NtAgLkU5igdB04t89/1O/w1cDnyilFU=
+      - URL_CALL=https://0c02-14-241-234-241.ngrok-free.app/app/call?openExternalBrowser=1&token=
+      - LINE_CHANNEL_SECRET_LOGIN=f060646d5db69933224d3ea26b7437de
+      - LINE_CHANNEL_ACCESS_TOKEN_LOGIN=1661227032
+      - LOGIN_REDIRECT_URI=http://localhost:3000/api/line/callback
+      - SECRET_KEY=aime-private-key
+      - ALGORITHM=HS256
+      - SERVER_URL=http://localhost:5000
+
+      - DB_HOST=aimedb
+      - DB_NAME=aime
+      - DB_USER=root
+      - DB_PASSWORD=root
+
+      - INFERENCE_HOST=rvcapi
+      - INFERENCE_PORT=50011
+    build: ./coreapi 
+    ports:
+      - "5000:5000"
+    restart: always
+
+  rvcapi:
+    build: 
+      context: ./rvcapi_inference
+      # dockerfile: Dockerfile.Mac
+      dockerfile: Dockerfile
+
+    # comment command if use gpu
+    # command: --cpu
+
+    # uncoment if use nvidia driver
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    ports:
+      - "50011:50011"
